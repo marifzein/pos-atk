@@ -264,3 +264,77 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci LocalStorage khusus halaman Kas Keluar
+    window.pageTourKey = 'tatakas_kas_keluar_tour_seen';
+
+    // 2. Daftar langkah panduan kasir
+    window.pageTourSteps = [
+        {
+            element: '.flex.flex-col.sm\\:flex-row.justify-between',
+            popover: {
+                title: 'Kas Keluar Kasir',
+                description: 'Halaman ini digunakan untuk mencatat setiap pengeluaran uang tunai fisik yang diambil langsung dari laci kasir.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '#kategori-select',
+            popover: {
+                title: 'Pilih Kategori Biaya',
+                description: 'Tentukan tujuan pengeluaran kas (Operasional, Teknisi/Subkon, Bayar Supplier COD, atau Tarik Tunai ke Brankas). Bila memilih supplier, form penarikan tagihan otomatis muncul.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#penerima-input',
+            popover: {
+                title: 'Nama Penerima Uang',
+                description: 'Ketik nama orang atau pihak yang menerima uang kas tersebut sebagai bukti pertanggungjawaban fisik.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#nominal-input',
+            popover: {
+                title: 'Nominal Uang (Rp)',
+                description: 'Masukkan jumlah uang tunai yang diserahkan. Sistem akan menolak jika saldo kas di laci tidak mencukupi.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: 'textarea[name="catatan"]',
+            popover: {
+                title: 'Keterangan Tambahan',
+                description: 'Tuliskan catatan rincian belanja atau keperluan pengambilan kas (misal: "Beli galon 2 buah & pembersih lantai").',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#btn-submit',
+            popover: {
+                title: 'Simpan & Cetak Bukti',
+                description: 'Klik tombol ini untuk menyimpan transaksi pengeluaran dan mencetak bukti struk kas keluar secara otomatis.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: '.lg\\:col-span-7',
+            popover: {
+                title: 'Riwayat Shift Berjalan',
+                description: 'Seluruh riwayat uang keluar pada shift aktif akan tertera di tabel ini.',
+                side: 'left',
+                align: 'start'
+            }
+        }
+    ];
+</script>
+@endpush

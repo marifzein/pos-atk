@@ -368,6 +368,8 @@
             @endcan
             
             <a href="{{ url('/backup') }}" class="submenu {{ request()->is('backup*') ? 'submenu-active':'' }}"><i class="ri-database-line mr-2.5 text-sm opacity-90"></i> Backup Data</a>
+
+            <a href="{{ url('/products/import') }}" class="submenu {{ request()->is('/products/import*') ? 'submenu-active':'' }}"><i class="ri-box-3-line mr-2.5 text-sm opacity-90"></i> Import Produk</a>
             
         </div>
 

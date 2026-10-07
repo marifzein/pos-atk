@@ -20,6 +20,31 @@
     </div>
 
     <div class="space-y-6">
+
+        @php
+            $isOverdue = \Carbon\Carbon::parse($activeShift->opened_at)->toDateString() < \Carbon\Carbon::today()->toDateString();
+            $diffDays = \Carbon\Carbon::parse($activeShift->opened_at)->startOfDay()->diffInDays(\Carbon\Carbon::today());
+        @endphp
+
+        <!-- ⚠️ Banner Peringatan Shift Tertinggal / Berganti Hari -->
+        @if($isOverdue)
+            <div id="banner-overdue" class="bg-amber-200 text-amber-950 rounded-xl shadow-md p-5 border-2 border-amber-600 ">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-12 h-12 p-2 border border-2 border-amber-600/60 rounded-full ">
+                        <i class="ri-alarm-warning-fill text-2xl text-red-700 leading-none flex items-center justify-center animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-extrabold uppercase tracking-wide">Peringatan: Shift Belum Ditutup!</h4>
+                        <p class="text-sm mt-1 text-amber-950 leading-relaxed">
+                            Anda belum menutup shift di tanggal 
+                            <strong class="text-amber-700 underline font-black">{{ \Carbon\Carbon::parse($activeShift->opened_at)->translatedFormat('d F Y') }}</strong> 
+                            ({{ $diffDays }} hari yang lalu). <br>Silakan tanya manager toko bila lupa jumlah uang yang kemarin Anda setor.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         
         <!-- Info Sesi Shift -->
         <div class="bg-white rounded-xl shadow-xs border border-slate-100 p-5 md:p-6">
@@ -33,7 +58,13 @@
                 </div>
                 <div>
                     <span class="text-slate-400 block">Waktu Mulai (Opened At)</span>
-                    <span class="text-slate-700 font-semibold text-base">{{ $activeShift->opened_at->format('d M Y - H:i') }}</span>
+                    {{-- <span class="text-slate-700 font-semibold text-base">{{ $activeShift->opened_at->format('d M Y - H:i') }}</span> --}}
+                    <span class="text-slate-700 font-semibold text-base {{ $isOverdue ? 'text-amber-600 font-bold' : '' }}">
+                        {{ $activeShift->opened_at->format('d M Y - H:i') }}
+                        @if($isOverdue)
+                            <span class="block text-xs font-normal text-rose-500">({{ $diffDays }} hari lalu)</span>
+                        @endif
+                    </span>
                 </div>
             </div>
         </div>
@@ -81,3 +112,61 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci unik storage untuk halaman tutup shift
+    window.pageTourKey = 'tatakas_close_shift_tour_seen';
+
+    // 2. Susun langkah tour
+    const steps = [];
+
+    // Jika shift terlewat hari, sorot peringatannya terlebih dahulu
+    const bannerOverdue = document.getElementById('banner-overdue');
+    if (bannerOverdue) {
+        steps.push({
+            element: '#banner-overdue',
+            popover: {
+                title: 'Perhatian: Shift Terlewat!',
+                description: 'Shift ini belum ditutup sejak hari sebelumnya. Pastikan nominal yang Anda masukkan sesuai dengan uang fisik yang sebenarnya disetor.',
+                side: 'bottom',
+                align: 'start'
+            }
+        });
+    }
+
+    // Langkah utama penutupan shift
+    steps.push(
+        {
+            element: '.grid.grid-cols-2',
+            popover: {
+                title: 'Informasi Sesi Shift',
+                description: 'Ini info kasir yang bertugas dan waktu shift mulai dibuka.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '#ending_cash_actual',
+            popover: {
+                title: 'Hitung Uang Fisik',
+                description: 'Hitung seluruh uang fisik nyata di laci kasir (modal awal + penerimaan kas) lalu ketik total akhirnya di kolom ini. Bila lupa jumlahnya bisa tanya ke Manager toko',
+                side: 'top',
+                align: 'start'
+            }
+        },
+        {
+            element: '#formCloseShift button[type="submit"]',
+            popover: {
+                title: 'Kunci & Finalisasi',
+                description: 'Klik tombol ini untuk menutup sesi shift dan mencetak rekonsiliasi laporan kasir.',
+                side: 'top',
+                align: 'center'
+            }
+        }
+    );
+
+    // 3. Daftarkan ke runner global layout
+    window.pageTourSteps = steps;
+</script>
+@endpush

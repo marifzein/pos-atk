@@ -911,3 +911,77 @@ window.ALL_CUSTOMERS = @json($customers);
 </script>
 
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci LocalStorage untuk tour form pembuatan nota
+    window.pageTourKey = 'tatakas_create_nota_tour_seen';
+
+    // 2. Definisi urutan langkah panduan kasir
+    window.pageTourSteps = [
+        {
+            element: '.col-span-3 > div:first-child',
+            popover: {
+                title: 'Informasi Transaksi & Nota',
+                description: 'Menampilkan Nomor Pesanan, nama staf pembuat pesanan, dan Nomor Nota Penjualan yang dibuat otomatis oleh sistem.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '.col-span-3 > div:nth-child(2)',
+            popover: {
+                title: 'Data Pelanggan',
+                description: 'Pilih nama pelanggan yang sudah terdaftar atau klik "+ Tambah Pelanggan Baru". Wajib diisi bila transaksi menggunakan sistem hutang/kasbon.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#barcodeInput',
+            popover: {
+                title: 'Scan Barcode / Input Barang (F2)',
+                description: 'Arahkan scanner ke barcode barang, atau ketik manual kode/nama produk untuk menambahkannya ke keranjang belanja.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '.col-span-9 table',
+            popover: {
+                title: 'Keranjang Belanja',
+                description: 'Daftar belanjaan transaksi ini. Anda dapat mengubah jumlah Qty langsung, mengatur harga custom, atau menghapus item.',
+                side: 'top',
+                align: 'start'
+            }
+        },
+        {
+            element: '.w-full.md\\:w-\\[420px\\]',
+            popover: {
+                title: 'Panel Pembayaran',
+                description: 'Masukkan nominal pembayaran tunai (Cash / F4), Voucher, EDC/QRIS, maupun Hutang. Sistem akan otomatis menghitung sisa tagihan atau kembalian uang.',
+                side: 'left',
+                align: 'start'
+            }
+        },
+        {
+            element: 'button[onclick*="saveTransaction"], button:has(i.ri-save-line)',
+            popover: {
+                title: 'Simpan & Cetak Nota (F10)',
+                description: 'Setelah pembayaran lunas atau sesuai, klik tombol ini (atau tekan F10) untuk memproses transaksi dan mencetak struk nota belanja.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: '.col-span-3 > div:last-child',
+            popover: {
+                title: 'Shortcut Keyboard Cepat ⚡',
+                description: 'Gunakan tombol F2 hingga F10 pada keyboard untuk navigasi kilat kasir tanpa harus menggunakan mouse.',
+                side: 'right',
+                align: 'end'
+            }
+        }
+    ];
+</script>
+@endpush

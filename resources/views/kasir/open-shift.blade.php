@@ -51,9 +51,9 @@
             </div>
 
             <!-- Petunjuk Info -->
-            <div class="mb-6 p-3.5 bg-amber-50 rounded-xl border border-amber-200/60 flex items-start gap-3 text-amber-800">
+            <div id="peringatan-uang" class="mb-6 p-3.5 bg-amber-50 rounded-xl border border-amber-200/60 flex items-start gap-3 text-amber-800">
                 <i class="ri-lightbulb-line text-lg text-amber-600 shrink-0 mt-0.5"></i>
-                <p class="text-xs leading-relaxed">
+                <p class="text-xs leading-relaxed" >
                     <strong>Penting:</strong> Masukkan total uang kertas & koin yang disediakan toko untuk uang kembalian sebelum transaksi dimulai.
                 </p>
             </div>
@@ -88,3 +88,50 @@ document.getElementById('formOpenShift').addEventListener('submit', function(e) 
 });
 </script>
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci penyimpanan sesi tour halaman ini
+    window.pageTourKey = 'tatakas_open_shift_tour_seen';
+
+    // 2. Tempelkan langsung ke objek window agar terbaca oleh layouts/app.blade.php
+    window.pageTourSteps = [    
+        {
+            element: '.text-center.mb-6',
+            popover: {
+                title: 'Buka Shift Baru',
+                description: 'Sebelum kasir mulai berjualan, sesi shift wajib dibuka terlebih dahulu untuk mencatat modal kasir toko.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '#starting_cash',
+            popover: {
+                title: 'Nominal Uang Modal',
+                description: 'Ketik jumlah uang tunai fisik yang ada di laci kasir saat ini untuk uang kembalian pembeli.',
+                side: 'top',
+                align: 'start'
+            }
+        },
+        // {
+        //     element: '#peringatan-uang',
+        //     popover: {
+        //         title: 'Catatan Kasir',
+        //         description: 'Pastikan hitungan uang kertas & koin akurat agar rekonsiliasi kas saat tutup shift nanti tidak selisih.',
+        //         side: 'top',
+        //         align: 'start'
+        //     }
+        // },
+        {
+            element: '#formOpenShift button[type="submit"]',
+            popover: {
+                title: 'Mulai Transaksi',
+                description: 'Pastikan hitungan uang kertas & koin akurat agar rekonsiliasi kas saat tutup shift nanti tidak selisih. Kemudian kamu bisa Klik tombol ini untuk menyimpan modal kasir dan sistem POS langsung siap digunakan transaksi dan pelayanan! Selamat bertugas !',
+                side: 'top',
+                align: 'center'
+            }
+        }
+    ];
+</script>
+@endpush

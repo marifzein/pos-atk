@@ -179,6 +179,10 @@ Route::middleware(['auth'])->group(function () {
     // Route::middleware(['can:akses-owner-admin' ])->group(function () {
     Route::middleware(['can:akses-spv-keatas' ])->group(function () {
         // product
+        // impor produk
+        Route::get('/products/import', [App\Http\Controllers\ProductImportController::class, 'index'])->name('products.import.index');
+        Route::post('/products/import', [App\Http\Controllers\ProductImportController::class, 'import'])->name('products.import.store');
+        
         Route::resource('products', ProductController::class);
         Route::get('api/products/search', [ProductController::class, 'search']);
         Route::get('api/products/search-barang', [ProductController::class, 'search_barang']);
@@ -284,7 +288,9 @@ Route::middleware(['auth'])->group(function () {
 
             // Laporan nilai asset
             Route::get('/laporan/nilai-aset-stok', [StockValuationController::class, 'index'])->name('laporan.nilai-aset');
-
+            
+            
+    
             //Akunting=>rahasia perusahaan    
             // Master COA Routes
             Route::resource('coa', \App\Http\Controllers\CoaController::class)->except(['destroy']);

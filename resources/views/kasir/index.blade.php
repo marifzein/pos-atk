@@ -23,7 +23,7 @@
 {{-- <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6"> --}}
 <!-- Header Halaman + Pengingat Bersusun Presisi Sesuai Skrinsut -->
 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
-    <div>
+    <div id="judul_pos">
         <h1 class="text-2xl font-bold text-slate-800">POS / Kasir</h1>
         <p class="text-sm text-slate-500 mt-0.5">Daftar pesanan yang siap diproses menjadi Nota Penjualan</p>
     </div>
@@ -96,9 +96,9 @@
     document.addEventListener('DOMContentLoaded', function() {
         new gridjs.Grid({
             columns: [
-                // 1. KOLOM NO WO / SP
+                // 1. KOLOM SP
                 {
-                    name: 'No WO / SP',
+                    name: 'No SP',
                     formatter: (cell) => {
                         const noPesanan = cell.no_pesanan || '-';
                         const branchName = cell.branch_name || '-';
@@ -257,7 +257,7 @@
             },
             language: {
                 'search': {
-                    'placeholder': '🔍 Cari No. WO / SP / Pelanggan...'
+                    'placeholder': '🔍 Cari No. SP / Nama Pelanggan...'
                 },
                 'pagination': {
                     'previous': '<',
@@ -273,3 +273,50 @@
     });
 </script>
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci penyimpanan tour halaman Nota Penjualan
+    window.pageTourKey = 'tatakas_nota_penjualan_tour_seen';
+
+    // 2. Daftar langkah tour langsung (pasti ada di DOM)
+    window.pageTourSteps = [
+        {
+            element: '#judul_pos',
+            popover: {
+                title: 'Daftar Pesanan Kasir',
+                description: 'Halaman ini menampilkan seluruh antrean pesanan dari kasir maupun staf yang siap diproses menjadi Nota Penjualan resmi.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '.gridjs-search input, .gridjs-search',
+            popover: {
+                title: 'Cari No. SP / Nama Pelanggan',
+                description: 'Ketik Nomor SP ( Surat Pesanan) atau nama pelanggan di kolom ini untuk mencari data pesanan dengan cepat.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '#gridjs-table',
+            popover: {
+                title: 'Daftar Transaksi & Aksi Nota',
+                description: 'Jika ada baris data, klik tombol di kolom Aksi (Bayar / Pelunasan) untuk membuat Nota Penjualan. Bila tabel kosong, berarti semua pesanan sudah dibuatkan nota.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: '.flex.flex-col.items-start.gap-1.text-xs',
+            popover: {
+                title: 'Tombol Tutup Shift & Logout',
+                description: 'Gunakan tombol "Tutup Shift" setelah selesai jam kerja untuk menghitung uang dan input setoran kasir, atau "Logout" jika meninggalkan komputer kasir.',
+                side: 'left',
+                align: 'start'
+            }
+        }
+    ];
+</script>
+@endpush

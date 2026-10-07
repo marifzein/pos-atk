@@ -25,7 +25,7 @@
         <div class="col-span-8 space-y-4">
             
             <!-- INFORMASI DOKUMEN -->
-            <div class="bg-white rounded-xl shadow p-5">
+            <div id="info-sp" class="bg-white rounded-xl shadow p-5">
                 <div class="flex justify-between items-start border-b pb-4 mb-4">
                     <div>
                         <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">No. Surat Pesanan (SP)</span>
@@ -83,7 +83,7 @@
             </div>
 
             <!-- RIWAYAT PEMBAYARAN DP SEBELUMNYA -->
-            <div class="bg-white rounded-xl shadow p-5">
+            <div id="riwayat-dp" class="bg-white rounded-xl shadow p-5">
                 <h3 class="font-bold text-sm text-slate-700 uppercase mb-3">Riwayat Uang Muka (DP) Masuk</h3>
                 @if($order->payments->count() > 0)
                     <div class="space-y-2">
@@ -442,3 +442,92 @@ function submitPelunasanLunas() {
 </script>
 
 @endsection 
+
+@push('scripts')
+<script>
+    // 1. Kunci LocalStorage untuk tour halaman pelunasan SP
+    window.pageTourKey = 'tatakas_pelunasan_sp_tour_seen';
+
+    // 2. Cek apakah transaksi sudah lunas di awal atau masih ada sisa tagihan
+    const sisaTagihan = {{ $sisaTagihan }};
+
+    const steps = [
+        {
+            element: '#info-sp',
+            popover: {
+                title: 'Informasi SP & Barang Pesanan',
+                description: 'Memuat nomor Surat Pesanan (SP), identitas pelanggan,  serta rincian item barang yang akan diserahkan.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#riwayat-dp',
+            popover: {
+                title: 'Riwayat Uang Muka (DP)',
+                description: 'Menampilkan riwayat pembayaran uang muka yang sudah disetor pembeli sebelumnya, lengkap dengan nomor bukti dan nama kasir.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '.col-span-4 .bg-white',
+            popover: {
+                title: sisaTagihan <= 0 ? 'Penyerahan Barang' : 'Form Pelunasan Kasir',
+                description: sisaTagihan <= 0 
+                    ? 'Pesanan ini sudah dibayar lunas di awal. Kasir tidak perlu menagih uang lagi ke pembeli.' 
+                    : 'Ringkasan total tagihan, nominal yang sudah dibayar, serta sisa uang yang wajib dilunasi saat ini.',
+                side: 'left',
+                align: 'start'
+            }
+        }
+    ];
+
+    if (sisaTagihan > 0) {
+        // Kondisi jika masih ada sisa tagihan kasir
+        steps.push(
+            {
+                element: '.col-span-4 .grid-cols-4',
+                popover: {
+                    title: 'Metode Pembayaran',
+                    description: 'Pilih metode pembayaran pelunasan: Cash, QRIS, Kartu Debit/Kredit, atau Transfer Bank.',
+                    side: 'left',
+                    align: 'center'
+                }
+            },
+            {
+                element: 'input[x-model\\.number="nominalBayar"]',
+                popover: {
+                    title: 'Nominal Bayar Pelunasan (F4)',
+                    description: 'Ketik jumlah uang yang diterima dari pelanggan, atau klik tombol "Uang Pas" untuk pengisian instan.',
+                    side: 'left',
+                    align: 'center'
+                }
+            },
+            {
+                element: 'button[onclick*="submitPelunasan"], button:has(i.ri-check-double-line)',
+                popover: {
+                    title: 'Selesai & Cetak Nota (F10)',
+                    description: 'Klik tombol ini (atau tekan F10) untuk menutup transaksi, melunasi pesanan, dan mencetak Nota Penjualan resmi.',
+                    side: 'top',
+                    align: 'center'
+                }
+            }
+        );
+    } else {
+        // Kondisi jika sudah lunas (hanya penyerahan barang & cetak NP)
+        steps.push({
+            element: 'button[onclick="submitPelunasanLunas()"]',
+            popover: {
+                title: 'Terbitkan Nota Penjualan',
+                description: 'Klik tombol ini untuk mengonfirmasi penyerahan barang dan langsung menerbitkan Nota Penjualan (NP) ke pelanggan.',
+                side: 'top',
+                align: 'center'
+            }
+        });
+    }
+
+    // 3. Daftarkan langkah tour ke runner global layout app.blade.php
+    window.pageTourSteps = steps;
+</script>
+@endpush

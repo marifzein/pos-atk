@@ -27,7 +27,7 @@
         <div class="col-span-3 space-y-4">
 
             <!-- INFORMASI WO & DEADLINE -->
-            <div class="bg-white rounded-xl shadow p-4 space-y-3">
+            <div id="info-pesanan-card" class="bg-white rounded-xl shadow p-4 space-y-3">
                 <h2 class="font-bold text-lg border-b pb-2 text-slate-800">Informasi Pesanan</h2>
 
                 <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-2.5">
@@ -54,6 +54,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Catatan Pengerjaan</label>
                     <textarea 
+                        id="remark_order"
                         x-model="catatanOrder" 
                         rows="2" 
                         placeholder="Detail spesifikasi / finishing..."
@@ -63,7 +64,7 @@
             </div>
 
             <!-- PELANGGAN -->
-            <div class="bg-white rounded-xl shadow p-4">
+            <div id="pelanggan-card" class="bg-white rounded-xl shadow p-4">
                 <label class="block text-sm font-semibold mb-2 text-slate-800">Pelanggan <span class="text-red-500">*</span></label>
                 <button type="button" @click="$dispatch('open-customer-modal')" class="text-indigo-600 text-sm hover:underline mb-1 inline-block">
                     + Tambah Pelanggan Baru
@@ -309,6 +310,7 @@
                             </div>
 
                             <button
+                                id="btnSubmit" 
                                 @click="saveOrder()"
                                 class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-bold shadow-md transition flex items-center justify-center gap-2 text-base cursor-pointer mt-2"
                             >
@@ -753,3 +755,83 @@ window.ALL_CUSTOMERS = @json($customers ?? []);
 </script>
 
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci unik local storage untuk tour halaman Pesanan Kasir
+    window.pageTourKey = 'tatakas_pesanan_kasir_tour_seen';
+
+    // 2. Daftar langkah tour terpandu
+    window.pageTourSteps = [
+        {
+            element: '#info-pesanan-card',
+            popover: {
+                title: 'Informasi Pesanan & Estimasi',
+                description: 'Info nomor Surat Pesanan (SP) otomatis dan tentukan batas waktu selesai pengerjaan pesanan menggunakan tombol cepat (+3 Jam, Besok, atau 2 Hari).',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#pelanggan-card',
+            popover: {
+                title: 'Pilih Pelanggan (Wajib)',
+                description: 'Ketik nama pelanggan untuk mencari data lama (Shortcut F8), atau klik tombol "+ Tambah Pelanggan Baru" jika pemesan belum pernah terdaftar.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#barcodeInput',
+            popover: {
+                title: 'Pencarian Barang & Jasa',
+                description: 'Scan barcode atau ketik nama pekerjaan jasa/produk di sini (Shortcut F2). Tekan Enter untuk memasukkannya langsung ke keranjang rincian.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'table',
+            popover: {
+                title: 'Tabel Rincian & Catatan Khusus',
+                description: 'Atur jumlah kuantiti (Qty), atau ubah harga bila item tersebut bertipe custom/jasa borongan.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        
+        {
+            element: '#remark_order',
+            popover: {
+                title: 'Catatan pesanan',
+                description: 'Ketik catatan terkait orderan misal finishing plong',
+                side: 'top',
+                align: 'center'
+            }
+        },
+
+        {
+            element: '.w-full.md\\:w-\\[460px\\]',
+            popover: {
+                title: 'Panel Pembayaran / DP (Uang Muka)',
+                description: 'Pilih metode pembayaran (Cash/QRIS/Transfer) dan ketik nominal DP di sini (Shortcut F4). Anda juga bisa memilih tombol cepat: Tanpa DP, DP 50%, atau Langsung Lunas.',
+                side: 'left',
+                align: 'start'
+            }
+        },
+
+        
+        
+
+        {
+            element: '#btnSubmit',
+            popover: {
+                title: 'Terbitkan Surat Pesanan (F10)',
+                description: 'Tekan F10 atau klik tombol ini untuk menyimpan order, dan otomatis mencetak cetakan bukti Surat Pesanan (SP).',
+                side: 'top',
+                align: 'center'
+            }
+        }
+    ];
+</script>
+@endpush

@@ -44,7 +44,8 @@ class ClientModuleSeeder extends Seeder
             'BackupController',
             'OrderKasirController',
             'CashExpenseController',
-            'CashExpenseReportController'
+            'CashExpenseReportController',
+            'ProductImportController'
         ];
 
         // Looping untuk memasukkan atau mengupdate data ke database

@@ -11,7 +11,8 @@
     <!-- PWA Meta Assets -->
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <meta name="theme-color" content="#ffffff">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    {{-- <meta name="apple-mobile-web-app-capable" content="yes"> --}}
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="TataKas">
     <link rel="apple-touch-icon" href="{{ asset('images/icons/icon-192x192.png') }}">
@@ -31,6 +32,67 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
     <script src="{{ asset('js/sweetalert2.all.min.js') }}"></script>
+
+    <!-- Driver.js Assets (CSS & JS via CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css"/>
+
+    <style>
+    /* 1. Tombol 'Lanjut' dan 'Paham' (Warna Emerald / Hijau Khas TataKas) */
+    .driver-popover .driver-popover-next-btn,
+    .driver-popover .driver-popover-done-btn {
+        background-color: #10b981 !important; /* Emerald 500 */
+        color: #ffffff !important;
+        border: none !important;
+        text-shadow: none !important;
+        font-weight: 600 !important;
+        font-size: 12px !important;
+        padding: 6px 14px !important;
+        border-radius: 8px !important;
+        transition: background-color 0.2s ease !important;
+    }
+
+    .driver-popover .driver-popover-next-btn:hover,
+    .driver-popover .driver-popover-done-btn:hover {
+        background-color: #059669 !important; /* Emerald 600 saat kursor hover */
+    }
+
+    /* 2. Tombol 'Kembali' (Warna Slate Abu-abu Halus) */
+    .driver-popover .driver-popover-prev-btn {
+        background-color: #f1f5f9 !important; /* Slate 100 */
+        color: #475569 !important;            /* Slate 600 */
+        border: 1px solid #cbd5e1 !important; /* Slate 300 */
+        font-weight: 600 !important;
+        font-size: 12px !important;
+        padding: 6px 14px !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .driver-popover .driver-popover-prev-btn:hover {
+        background-color: #e2e8f0 !important;
+        color: #1e293b !important;
+    }
+
+    /* 3. Popover Card & Judul agar lebih membulat dan modern */
+    .driver-popover {
+        border-radius: 16px !important;
+        padding: 16px !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .driver-popover-title {
+        font-weight: 700 !important;
+        color: #1e293b !important;
+        font-size: 15px !important;
+    }
+
+    .driver-popover-description {
+        color: #64748b !important;
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+    }
+</style>
+      
    
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased" x-data="{ sidebarOpen: true }">
@@ -136,6 +198,95 @@
         }
     </script>
 
+    <!-- Driver.js Script (Global) -->
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+    <!-- Slot Khusus Script Halaman Anak -->
     @stack('scripts')
+
+    <!-- Runner Tour Global -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Cek apakah halaman ini mendefinisikan langkah tour
+        if (typeof window.driver === 'undefined' || !window.pageTourSteps || !window.pageTourSteps.length) {
+            return;
+        }
+
+        // 1. Inisialisasi Driver.js Global
+        const driverGlobal = window.driver.js.driver({
+            showProgress: true,
+            allowClose: true,
+            overlayColor: 'rgba(0, 0, 0, 0.75)',
+            nextBtnText: 'Lanjut &rarr;',
+            prevBtnText: '&larr; Kembali',
+            doneBtnText: 'Paham',
+            steps: window.pageTourSteps
+        });
+
+        window.jalankanTourHalaman = () => {
+            driverGlobal.drive();
+        };
+
+        // 2. Jalankan otomatis jika user belum pernah melihat tour halaman ini
+        const storageKey = window.pageTourKey || ('tatakas_tour_' + window.location.pathname.replace(/\//g, '_'));
+        if (!localStorage.getItem(storageKey)) {
+            setTimeout(() => {
+                window.jalankanTourHalaman();
+                localStorage.setItem(storageKey, 'true');
+            }, 600);
+        }
+
+        // 3. Pasang Animasi CSS Tombol Sekali Saja
+        if (!document.getElementById('pulse-tour-style')) {
+            const style = document.createElement('style');
+            style.id = 'pulse-tour-style';
+            style.innerHTML = `
+                @keyframes pulseOrange {
+                    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.6); }
+                    70% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(249, 115, 22, 0); }
+                    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // 4. Buat Tombol Bantuan "?" Oranye Melayang
+        const btnHelp = document.createElement('button');
+        btnHelp.innerHTML = '?';
+        btnHelp.title = 'Panduan Halaman';
+        Object.assign(btnHelp.style, {
+            position: 'fixed',
+            bottom: '30px',
+            right: '24px',
+            width: '42px',
+            height: '42px',
+            backgroundColor: '#f97316',
+            color: '#ffffff',
+            border: 'none',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            fontSize: '18px',
+            fontWeight: 'bold',
+            zIndex: '9999',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 14px rgba(249, 115, 22, 0.45)',
+            transition: 'all 0.25s ease-in-out',
+            animation: 'pulseOrange 2s infinite'
+        });
+
+        btnHelp.onmouseenter = () => {
+            btnHelp.style.backgroundColor = '#ea580c';
+            btnHelp.style.transform = 'scale(1.12)';
+        };
+        btnHelp.onmouseleave = () => {
+            btnHelp.style.backgroundColor = '#f97316';
+            btnHelp.style.transform = 'scale(1)';
+        };
+
+        btnHelp.onclick = window.jalankanTourHalaman;
+        document.body.appendChild(btnHelp);
+    });
+    </script>
 </body>
 </html>

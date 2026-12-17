@@ -104,7 +104,7 @@
                         const branchName = cell.branch_name || '-';
                         const sourceBadge = cell.order_source === 'kasir' 
                             ? '<span class="px-1.5 py-0.5 text-[10px] bg-indigo-100 text-indigo-700 font-bold rounded">SP KASIR</span>' 
-                            : '<span class="px-1.5 py-0.5 text-[10px] bg-slate-100 text-slate-700 font-bold rounded">WO STAF</span>';
+                            : '<span class="px-1.5 py-0.5 text-[10px] bg-slate-100 text-slate-700 font-bold rounded">SP STAFF</span>';
 
                         return gridjs.html(`
                             <div class="space-y-0.5">

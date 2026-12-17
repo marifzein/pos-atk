@@ -3,7 +3,7 @@
 @section('title', 'Pesanan Barang')
 
 @section('content')
-<div class="mb-4 px-1">
+<div class="mb-4 px-1" id="headline">
     <h2 class="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
         <i class="ri-box-3-line text-indigo-600"></i> Pesanan ( Khusus Produk Barang )
     </h2>
@@ -458,3 +458,86 @@ window.ALL_BARANG_PRODUCTS = @json($products);
 window.ALL_CUSTOMERS = @json($customers);
 </script>
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci LocalStorage unik untuk halaman Pesanan Barang
+    window.pageTourKey = 'tatakas_pesanan_barang_tour_seen';
+
+    // 2. Daftar langkah panduan terarah
+    window.pageTourSteps = [
+        {
+            element: '#headline',
+            popover: {
+                title: 'Pesanan Khusus Produk Barang',
+                description: 'Menu ini digunakan untuk mencatat Surat Pesanan (SP) khusus produk fisik toko/gudang sebelum diproses menjadi Nota Penjualan kasir.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'input[value="{{ $nomorWO }}"]',
+            popover: {
+                title: 'Nomor Pesanan Barang',
+                description: 'Nomor transaksi Surat Pesanan (SP) otomatis yang berfungsi sebagai nomor pelacakan pesanan produk.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: 'input[x-model="customerSearch"]',
+            popover: {
+                title: 'Data Pelanggan (F8)',
+                description: 'Ketik nama atau kode pelanggan untuk memilih data pemesan, atau tekan F8 untuk langsung mengarahkan kursor ke sini.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#barangInput',
+            popover: {
+                title: 'Scan Barcode / Cari Produk (F2)',
+                description: 'Scan barcode barang dengan barcode scanner, atau ketik nama/kode produk untuk memasukkannya ke keranjang belanja.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '.overflow-x-auto table',
+            popover: {
+                title: 'Keranjang Pesanan Barang',
+                description: 'Daftar barang yang dipilih. Anda dapat mengganti Qty, menyesuaikan harga custom jika diizinkan, atau menghapus item.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: 'textarea[x-model="catatan"]',
+            popover: {
+                title: 'Catatan Pesanan & Pengiriman',
+                description: 'Tambahkan instruksi khusus pengiriman barang, catatan ekspedisi, atau permintaan warna/tipe khusus pembeli.',
+                side: 'top',
+                align: 'start'
+            }
+        },
+        {
+            element: 'button[onclick*="saveTransaction"], button:has(.ri-save-3-line)',
+            popover: {
+                title: 'Simpan Pesanan Barang (F10)',
+                description: 'Klik tombol ini atau tekan shortcut F10 untuk menyimpan pesanan barang ke database antrean kasir.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: '.bg-amber-50\\/50.border-amber-200',
+            popover: {
+                title: 'Shortcut Keyboard Navigasi ⚡',
+                description: 'Hafalkan tombol pintasan (F2, F3 Cek Harga, F8 Pelanggan, F10 Simpan) agar proses input pesanan barang jauh lebih gesit.',
+                side: 'right',
+                align: 'end'
+            }
+        }
+    ];
+</script>
+@endpush

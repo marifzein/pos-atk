@@ -8,7 +8,7 @@
     {{-- Header Halaman --}}
     <x-page-header title="Penerimaan Barang" subtitle="Riwayat pembelian dan penerimaan PO supplier">
         <x-slot:action>
-            <div class="flex gap-2">
+            <div class="flex gap-2" id="action-penerimaan-buttons">
                 <x-button color="blue" type="button" @click="openModalPo = true">
                     <i class="ri-file-list-3-line"></i> Ambil Dari PO Supplier
                 </x-button>
@@ -156,3 +156,68 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci LocalStorage unik untuk halaman Penerimaan Barang
+    window.pageTourKey = 'tatakas_penerimaan_barang_tour_seen';
+
+    // 2. Daftar langkah panduan inventori (menggunakan CSS Selector murni standar)
+    window.pageTourSteps = [
+        {
+            element: 'h1',
+            popover: {
+                title: 'Penerimaan Barang (Goods Receipt)',
+                description: 'Halaman ini mencatat riwayat stok masuk dari pembelian dan supplier untuk menambah kuantitas persediaan di gudang toko.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: '#action-penerimaan-buttons button, .btn-po-supplier',
+            popover: {
+                title: 'Ambil Dari PO Supplier',
+                description: 'Gunakan tombol ini jika penerimaan barang mengacu pada surat Purchase Order (PO) yang sudah dipesan sebelumnya ke vendor.',
+                side: 'bottom',
+                align: 'end'
+            }
+        },
+        {
+            element: '#action-penerimaan-buttons a, .btn-non-po',
+            popover: {
+                title: 'Penerimaan Langsung (Non-PO)',
+                description: 'Klik di sini jika belanja stok barang dilakukan secara spontan/tunai tanpa proses pemesanan Purchase Order terlebih dahulu.',
+                side: 'bottom',
+                align: 'end'
+            }
+        },
+        {
+            element: 'form[action*="penerimaan"]',
+            popover: {
+                title: 'Filter & Pencarian Dokumen',
+                description: 'Cari riwayat penerimaan dengan mengetikkan Nomor GR, Nomor PO, atau Nomor Surat Jalan / Faktur dari pihak supplier.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'table',
+            popover: {
+                title: 'Tabel Riwayat Penerimaan Stok',
+                description: 'Menampilkan riwayat barang masuk lengkap dengan tanggal terima, nama supplier, rujukan PO, total jenis barang, dan nama petugas penerima.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: 'tbody tr:first-child td:last-child a',
+            popover: {
+                title: 'Lihat Rincian Barang',
+                description: 'Klik ikon mata ini untuk memeriksa rincian item barang yang diterima, harga beli satuan, hingga pencatatan nomor batch atau expired.',
+                side: 'left',
+                align: 'center'
+            }
+        }
+    ];
+</script>
+@endpush

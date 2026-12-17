@@ -11,6 +11,7 @@ use App\Models\Branch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Services\AutoJournalService;
 
 class KasirController extends Controller
 {
@@ -163,13 +164,16 @@ class KasirController extends Controller
             // 1. Generate No Nota
             $noNota = DocumentNumber::generate('transactions', 'no_nota', 'NP');
 
-            // 2. Simpan Header Transaksi
+            // 2. Simpan Header Transaksi (Cek apakah ada sisa hutang/kasbon)
+            $hutang = (float) ($request->hutang ?? 0);
+            $statusNota = ($hutang > 0) ? 'INV' : 'LUNAS';
+
             $transaction = Transaction::create([
                 'no_nota'      => $noNota,
                 'branch_id'    => $branchId,
                 'order_id'     => $request->order_id,
                 'cashier_id'   => $user->id,    
-                'shift_id'    => $request->shift_id ?? 1,
+                'shift_id'     => $request->shift_id ?? 1,
                 'customer_id'  => $request->pelanggan,
                 'subtotal'     => $request->subtotal,
                 'diskon'       => $request->diskon,
@@ -177,9 +181,9 @@ class KasirController extends Controller
                 'cash'         => $request->cash,
                 'voucher'      => $request->voucher,
                 'card'         => $request->card,
-                'hutang'       => $request->hutang,
+                'hutang'       => $hutang,
                 'kembalian'    => $request->kembalian,
-                
+                'status'       => $statusNota, // <-- Nilainya dinamis: INV jika kasbon, LUNAS jika pas/lunas
             ]);
 
             // 3. Simpan Detail Item & Potong Stok
@@ -261,10 +265,14 @@ class KasirController extends Controller
                 // Product::where('id', $item['id'])->decrement('stock', $item['qty']);
             }
 
-            // 4. Update status WO jika transaksi berasal dari Work Order
+            // 4. Update status SP jika transaksi berasal dari Work Order
             if ($request->order_id) {
                 Order::where('id', $request->order_id)->update(['status' => 'lunas']);
             }
+
+           
+            // 🔥 AUTO JOURNAL PENJUALAN KASIR
+            app(AutoJournalService::class)->recordPosSale($transaction);
 
             DB::commit();
 
@@ -541,125 +549,6 @@ class KasirController extends Controller
     /**
      * Eksekusi Simpan Pelunasan SP Inden
      */
-    public function storePelunasan_lawas(Request $request, $id)
-    {
-        $request->validate([
-            'nominal_bayar'     => 'required|numeric|min:0',
-            'metode_pembayaran' => 'required|in:cash,card,qris,transfer',
-        ]);
-
-        $user = Auth::user();
-        if (!$user || !$user->branch_id) {
-            return response()->json(['success' => false, 'message' => 'Cabang tidak terdeteksi.'], 403);
-        }
-
-        $branchId = $user->branch_id;
-        $activeShiftId = session('active_shift_id', 1);
-
-        DB::beginTransaction();
-        try {
-            $order = Order::with(['items', 'orderItems', 'payments'])
-                ->where('branch_id', $branchId)
-                ->lockForUpdate()
-                ->findOrFail($id);
-
-            // Hitung total kontrak & DP lama
-            $totalAmount = (float) $order->total_amount;
-            if ($totalAmount <= 0) {
-                $totalAmount = (float) ($order->orderItems?->sum('subtotal') ?? $order->items?->sum('subtotal') ?? 0);
-            }
-
-            $totalDp = (float) $order->payments()->sum('nominal');
-            $sisaWajib = max(0, $totalAmount - $totalDp);
-            $nominalBayar = (float) $request->nominal_bayar;
-
-            if ($nominalBayar < $sisaWajib) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Nominal bayar kurang dari sisa tagihan (Rp ' . number_format($sisaWajib, 0, ',', '.') . ')'
-                ], 422);
-            }
-
-            $kembalian = max(0, $nominalBayar - $sisaWajib);
-
-            // 2. Generate No Nota Penjualan (NP)
-            $noNota = DocumentNumber::generate('transactions', 'no_nota', 'NP');
-
-            // 1. Catat kas masuk pelunasan ke order_payments jika sisaWajib > 0
-            if ($sisaWajib > 0) {
-                \App\Models\OrderPayment::create([
-                    'branch_id'         => $branchId,
-                    'order_id'          => $order->id,
-                    'cashier_id'        => $user->id,
-                    'shift_id'          => $activeShiftId,
-                    'no_bukti_bayar'    => $noNota,
-                    'payment_type'      => 'PELUNASAN',
-                    'metode_pembayaran' => $request->metode_pembayaran,
-                    'nominal'           => $sisaWajib,
-                    'bank_name'         => $request->bank_name,
-                    'ref_no'            => $request->ref_no,
-                    'catatan'           => 'Pelunasan SP: ' . $order->no_pesanan,
-                ]);
-            }
-
-            
-
-            // 3. Simpan Transaksi Penjualan Utama (sesuai kolom tabel transactions POS Anda)
-            $transaction = Transaction::create([
-                'no_nota'      => $noNota,
-                'branch_id'    => $branchId,
-                'order_id'     => $order->id,
-                'cashier_id'   => $user->id,
-                'shift_id'     => $activeShiftId,
-                'customer_id'  => $order->customer_id,
-                'subtotal'     => $totalAmount,
-                'diskon'       => 0,
-                'grand_total'  => $totalAmount,
-                'cash'         => ($request->metode_pembayaran === 'cash') ? $nominalBayar : 0,
-                'voucher'      => 0,
-                'card'         => in_array($request->metode_pembayaran, ['card', 'qris', 'transfer']) ? $sisaWajib : 0,
-                'hutang'       => 0,
-                'kembalian'    => $kembalian,
-            ]);
-
-            // 4. Salin Item ke details transaksi (mengakomodasi orderItems atau items)
-            $rawItems = $order->orderItems->isNotEmpty() ? $order->orderItems : $order->items;
-            foreach ($rawItems as $item) {
-                $transaction->details()->create([
-                    'product_id'   => $item->product_id,
-                    'kode_barang'  => $item->product->sku ?? $item->product->barcode ?? 'JASA',
-                    'nama_barang'  => $item->item_name ?? $item->product->name ?? 'Layanan Jasa',
-                    'qty'          => $item->qty,
-                    'harga_beli'   => $item->purchase_price ?? 0,
-                    'harga'        => $item->unit_price ?? $item->price ?? 0,
-                    'subtotal'     => $item->subtotal,
-                ]);
-            }
-
-            // 5. Update Status Order menjadi Selesai & Lunas
-            $order->update([
-                'status'         => 'lunas',
-                'payment_status' => 'lunas'
-            ]);
-
-            DB::commit();
-
-            return response()->json([
-                'success'        => true,
-                'message'        => 'Pelunasan berhasil diproses.',
-                'transaction_id' => $transaction->id,
-                'no_nota'        => $noNota
-            ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal memproses pelunasan: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
     public function storePelunasan(Request $request, $id)
     {
         $user = Auth::user();
@@ -767,6 +656,54 @@ class KasirController extends Controller
                     'harga'        => $item->unit_price ?? $item->price ?? 0,
                     'subtotal'     => $item->subtotal,
                 ]);
+
+                // === TAMBAHKAN BLOK INI UNTUK POTONG STOK FISIK CABANG ===
+                $product = Product::find($item->product_id);
+                if ($product && strtolower($product->type) === 'barang') {
+                    $qty = (int) $item->qty;
+
+                    // 1. Ambil atau inisialisasi record stok produk di cabang ini
+                    $productStock = DB::table('product_stocks')
+                        ->where('product_id', $product->id)
+                        ->where('branch_id', $branchId)
+                        ->first();
+
+                    $stockBefore = $productStock ? (int) $productStock->stock : 0;
+                    $stockAfter  = $stockBefore - $qty; // Bisa minus jika stok awal 0
+
+                    if ($productStock) {
+                        DB::table('product_stocks')
+                            ->where('id', $productStock->id)
+                            ->update([
+                                'stock'      => $stockAfter,
+                                'updated_at' => now(),
+                            ]);
+                    } else {
+                        DB::table('product_stocks')->insert([
+                            'product_id' => $product->id,
+                            'branch_id'  => $branchId,
+                            'stock'      => $stockAfter,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+
+                    // 2. Catat ke riwayat kartu stok (stock_movements)
+                    DB::table('stock_movements')->insert([
+                        'branch_id'    => $branchId,
+                        'product_id'   => $product->id,
+                        'type'         => 'PENJUALAN',
+                        'qty'          => -$qty,
+                        'stock_before' => $stockBefore,
+                        'stock_after'  => $stockAfter,
+                        'reference_no' => $noNota,
+                        'notes'        => 'Penjualan Kasir (Pelunasan SP: ' . $order->no_pesanan . ')',
+                        'created_at'   => now(),
+                        'updated_at'   => now(),
+                    ]);
+                }
+                // === AKHIR BLOK POTONG STOK ===
+                
             }
 
             // Finalisasi status order
@@ -774,6 +711,11 @@ class KasirController extends Controller
                 'status'         => 'lunas',
                 'payment_status' => 'lunas'
             ]);
+
+           
+
+            // 🔥 AUTO JOURNAL PENJUALAN PELUNASAN SP
+            app(AutoJournalService::class)->recordPosSale($transaction);
 
             DB::commit();
 

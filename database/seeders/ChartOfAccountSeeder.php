@@ -22,6 +22,8 @@ class ChartOfAccountSeeder extends Seeder
             ['account_code' => '10350', 'account_name' => 'Piutang Klaim Retur Supplier', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
             ['account_code' => '10400', 'account_name' => 'Persediaan Barang Dagang', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
             ['account_code' => '10410', 'account_name' => 'Persediaan Barang Titipan / Konsinyasi', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
+            ['account_code' => '10700', 'account_name' => 'Aset Tetap - Peralatan & Komputer Toko', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
+            ['account_code' => '10710', 'account_name' => 'Akumulasi Penyusutan Peralatan & Komputer', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
             ['account_code' => '10800', 'account_name' => 'Aset Tetap - Kendaraan Kantor', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
             ['account_code' => '10810', 'account_name' => 'Akumulasi Penyusutan Kendaraan', 'account_type' => 'HARTA', 'report_type' => 'NERACA', 'is_system' => true],
 
@@ -31,6 +33,7 @@ class ChartOfAccountSeeder extends Seeder
             ['account_code' => '20210', 'account_name' => 'Utang Leasing Kendaraan', 'account_type' => 'UTANG', 'report_type' => 'NERACA', 'is_system' => true],
             ['account_code' => '20300', 'account_name' => 'Utang Pajak PPN (Keluaran - Masukan)', 'account_type' => 'UTANG', 'report_type' => 'NERACA', 'is_system' => true],
             ['account_code' => '20310', 'account_name' => 'Utang PPh 21 / Potongan Pajak Karyawan', 'account_type' => 'UTANG', 'report_type' => 'NERACA', 'is_system' => true],
+            ['account_code' => '20400', 'account_name' => 'Uang Muka Penjualan / Titipan DP Pelanggan', 'account_type' => 'UTANG', 'report_type' => 'NERACA', 'is_system' => true],
 
             // 3. EKUITAS / MODAL (NERACA)
             ['account_code' => '30100', 'account_name' => 'Modal Awal Pemilik', 'account_type' => 'MODAL', 'report_type' => 'NERACA', 'is_system' => true],
@@ -38,8 +41,9 @@ class ChartOfAccountSeeder extends Seeder
             ['account_code' => '30300', 'account_name' => 'Prive / Penarikan Pribadi', 'account_type' => 'MODAL', 'report_type' => 'NERACA', 'is_system' => true],
 
             // 4. REVENUE / PENDAPATAN (LABA RUGI)
-            ['account_code' => '40100', 'account_name' => 'Pendapatan Penjualan Kasir POS', 'account_type' => 'PENDAPATAN', 'report_type' => 'LABA_RUGI', 'is_system' => true],
+            ['account_code' => '40100', 'account_name' => 'Pendapatan Penjualan Barang ATK', 'account_type' => 'PENDAPATAN', 'report_type' => 'LABA_RUGI', 'is_system' => true],
             ['account_code' => '40110', 'account_name' => 'Pendapatan Pembulatan Nilai Transaksi', 'account_type' => 'PENDAPATAN', 'report_type' => 'LABA_RUGI', 'is_system' => true],
+            ['account_code' => '40120', 'account_name' => 'Pendapatan Jasa Percetakan & Desain', 'account_type' => 'PENDAPATAN', 'report_type' => 'LABA_RUGI', 'is_system' => true],
             ['account_code' => '40200', 'account_name' => 'Pendapatan Komisi / Titip Jual', 'account_type' => 'PENDAPATAN', 'report_type' => 'LABA_RUGI', 'is_system' => true],
             ['account_code' => '40500', 'account_name' => 'Pendapatan Lain-Lain', 'account_type' => 'PENDAPATAN', 'report_type' => 'LABA_RUGI', 'is_system' => true],
 

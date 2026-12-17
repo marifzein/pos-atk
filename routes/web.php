@@ -34,6 +34,8 @@ use App\Http\Controllers\BackupController;
 use App\Http\Controllers\OrderKasirController;
 use App\Http\Controllers\Acc\CashExpenseController;
 use App\Http\Controllers\Acc\CashExpenseReportController;
+use App\Http\Controllers\Acc\PiutangKasirController;
+use App\Http\Controllers\Acc\ManualJournalController;
 
 
 
@@ -230,6 +232,15 @@ Route::middleware(['auth'])->group(function () {
 
         // API internal tarik tagihan barang yang belum lunas
         Route::get('/kasir/api/unpaid-penerimaan', [CashExpenseController::class, 'getUnpaidPenerimaan'])->name('kasir.api.unpaid_penerimaan');
+
+
+        // Rute Piutang Kasbon Nota=>pelunasan
+        Route::get('/kasir/piutang', [PiutangKasirController::class, 'index'])->name('kasir.piutang.index');
+        Route::get('/kasir/piutang/history', [PiutangKasirController::class, 'history'])->name('kasir.piutang.history');
+        Route::get('/kasir/piutang/payment/{paymentId}/print', [PiutangKasirController::class, 'printReceiptByPayment'])->name('kasir.piutang.print-payment');
+        Route::get('/kasir/piutang/{id}', [PiutangKasirController::class, 'show'])->name('kasir.piutang.show');
+        Route::post('/kasir/piutang/{id}', [PiutangKasirController::class, 'store'])->name('kasir.piutang.store');
+        Route::get('/kasir/piutang/{id}/print', [PiutangKasirController::class, 'printReceipt'])->name('kasir.piutang.print');
         
     });
 
@@ -295,6 +306,15 @@ Route::middleware(['auth'])->group(function () {
             // Master COA Routes
             Route::resource('coa', \App\Http\Controllers\CoaController::class)->except(['destroy']);
             Route::patch('coa/{coa}/toggle-status', [\App\Http\Controllers\CoaController::class, 'toggleStatus'])->name('coa.toggle-status');
+            
+            //journals
+            // Jurnal Manual & Penyesuaian
+            Route::prefix('akunting')->name('akunting.')->group(function () {
+                Route::get('/jurnal-manual', [ManualJournalController::class, 'index'])->name('journal.index');
+                Route::get('/jurnal-manual/create', [ManualJournalController::class, 'create'])->name('journal.create');
+                Route::post('/jurnal-manual', [ManualJournalController::class, 'store'])->name('journal.store');
+                Route::get('/jurnal-manual/{id}', [ManualJournalController::class, 'show'])->name('journal.show');
+            });
 
 
             // Backup Database

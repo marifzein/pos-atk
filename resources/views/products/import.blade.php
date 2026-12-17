@@ -39,6 +39,21 @@
             </ul>
         </div>
 
+        @if(session('success'))
+            <div class="p-4 mb-5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-semibold">
+                <i class="ri-checkbox-circle-line text-lg align-middle"></i> {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('import_result') && count(session('import_result')['gagal']) > 0)
+            <div class="p-4 mb-5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs space-y-1">
+                <strong class="font-bold text-sm block mb-1">Daftar Baris yang Gagal Diimpor:</strong>
+                @foreach(session('import_result')['gagal'] as $pesanGagal)
+                    <div>{!! $pesanGagal !!}</div>
+                @endforeach
+            </div>
+        @endif
+
         <!-- Form Upload -->
         <form action="{{ route('products.import.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
@@ -49,7 +64,7 @@
                 </label>
                 <input 
                     type="file" 
-                    name="file_excel" 
+                    name="file" 
                     accept=".xlsx,.xls,.csv" 
                     required
                     class="block w-full text-sm text-slate-500

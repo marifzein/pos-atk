@@ -167,7 +167,7 @@
 
                 <!-- 2. TAMPILAN DESKTOP (TABEL) - Terlihat di Layar Tablet / PC (>= 768px) -->
                 <div class="hidden md:block overflow-x-auto border border-slate-100 rounded-lg w-full mb-auto">
-                    <table class="w-full border-collapse bg-white table-auto">
+                    <table id="cart_table" class="w-full border-collapse bg-white table-auto">
                         <thead>
                             <tr class="bg-slate-50/70 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider font-bold">
                                 <th class="p-3 text-center w-12">No</th>
@@ -669,3 +669,86 @@ window.ALL_CUSTOMERS = @json($customers);
     });
 </script>
 @endsection
+
+@push('scripts')
+<script>
+    // 1. Kunci LocalStorage khusus halaman Pesanan Jasa
+    window.pageTourKey = 'tatakas_pesanan_jasa_tour_seen';
+
+    // 2. Daftar langkah tour terarah
+    window.pageTourSteps = [
+        {
+            element: 'h2:has(.ri-customer-service-2-line), .mb-3.md\\:mb-4',
+            popover: {
+                title: 'Pesanan Layanan Jasa',
+                description: 'Halaman ini digunakan untuk membuat pesanan khusus layanan jasa (seperti setting, desain, cetak banner, undangandsb) sebelum dibuatkan nota penjualan.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'input[value="{{ $nomorWO }}"]',
+            popover: {
+                title: 'Nomor Pesanan (SP)',
+                description: 'Nomor Surat Pesanan ini dibuat otomatis oleh sistem sebagai identitas pelacakan pengerjaan order.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: 'input[x-model="customerSearch"]',
+            popover: {
+                title: 'Pilih Pelanggan (F8)',
+                description: 'Ketik nama pelanggan yang memesan jasa, atau klik tombol "+ Tambah" jika pelanggan baru belum terdaftar di database.',
+                side: 'right',
+                align: 'start'
+            }
+        },
+        {
+            element: '#jasaInput',
+            popover: {
+                title: 'Cari Layanan Jasa (F2)',
+                description: 'Ketik nama jasa atau scan kode layanan untuk memasukkannya ke keranjang belanja.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'button[title*="Cek Harga"]',
+            popover: {
+                title: 'Cek Tarif Jasa (F3)',
+                description: 'Klik tombol ini atau tekan tombol F3 pada keyboard untuk mengecek daftar tarif layanan jasa yang berlaku.',
+                side: 'left',
+                align: 'center'
+            }
+        },
+        {
+            element: '#cart_table',
+            popover: {
+                title: 'Keranjang Pesanan Jasa',
+                description: 'Daftar item jasa yang dipesan. Anda dapat mengubah jumlah kuantiti (Qty) serta menyesuaikan harga jika layanan bersifat custom.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: 'textarea[x-model="catatan"]',
+            popover: {
+                title: 'Catatan Spesifikasi Pengerjaan',
+                description: 'Tuliskan instruksi teknis pengerjaan pesanan secara jelas (contoh: "Ukuran banner 3x5 m, plong mata ayam tiap sudut") agar bagian operasional tidak keliru.',
+                side: 'top',
+                align: 'start'
+            }
+        },
+        {
+            element: 'button[onclick*="saveTransaction"], button:has(.ri-save-3-line)',
+            popover: {
+                title: 'Simpan Pesanan (F10)',
+                description: 'Setelah seluruh rincian jasa dan catatan lengkap, klik tombol ini atau tekan F10 untuk menyimpan Surat Pesanan (SP) ke sistem antrean kasir.',
+                side: 'top',
+                align: 'center'
+            }
+        }
+    ];
+</script>
+@endpush

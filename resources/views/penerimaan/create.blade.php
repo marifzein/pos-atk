@@ -164,16 +164,17 @@
     </x-card>
 
     {{-- Tombol Submit Form --}}
-    <div class="flex justify-end gap-3 mt-6">
+    <div class="flex justify-end gap-3 mt-6" >
         <a href="{{ route('penerimaan.index') }}">
             <x-button color="secondary" type="button">
                 <i class="ri-close-circle-line text-red-500"></i> Batal
             </x-button>
         </a>
-
-        <x-button color="blue" type="submit">
-            <i class="ri-save-3-line"></i> F10 - Simpan Penerimaan
-        </x-button>
+        <div id="btn-simpan-wrapper">
+            <x-button color="blue" type="submit" >
+                <i class="ri-save-3-line"></i> F10 - Simpan Penerimaan
+            </x-button>
+        </div>
     </div>
 </form>
 
@@ -458,6 +459,85 @@ function validateForm2(e) {
         } 
     });
 }
+
+    // ==================== TOUR GUIDE PENERIMAAN BARANG ====================
+    window.pageTourKey = 'tatakas_penerimaan_create_tour_seen';
+
+    window.pageTourSteps = [
+        {
+            element: 'h1',
+            popover: {
+                title: 'Buat Penerimaan Barang',
+                description: 'Form ini digunakan untuk memasukkan stok produk yang masuk ke gudang, baik berasal dari Purchase Order (PO) maupun belanja langsung/kulakan.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'select[name="supplier_id"]',
+            popover: {
+                title: 'Pilih Supplier Rekanan',
+                description: 'Pilih nama supplier atau distributor tempat barang dibeli. Kolom ini wajib diisi sebelum menyimpan data.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'input[name="no_dokumen_supplier"]',
+            popover: {
+                title: 'Nomor Nota / Surat Jalan Vendor',
+                description: 'Ketik nomor faktur, surat jalan, atau nota dari pihak supplier sebagai bukti rujukan fisik arsip dokumen.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'select[name="branch_id"]',
+            popover: {
+                title: 'Cabang Tujuan Stok',
+                description: 'Tentukan cabang atau gudang tempat barang fisik akan disimpan agar kuantitas stok bertambah pada outlet yang tepat.',
+                side: 'top',
+                align: 'start'
+            }
+        },
+        {
+            element: '#search-product',
+            popover: {
+                title: 'Scan Barcode / Cari Produk (F2)',
+                description: 'Scan barcode produk atau ketik kode/nama barang untuk memasukkan item ke daftar penerimaan. Tekan F2 kapan saja untuk langsung menuju kolom ini.',
+                side: 'bottom',
+                align: 'start'
+            }
+        },
+        {
+            element: 'table',
+            popover: {
+                title: 'Daftar Item Hasil Penerimaan',
+                description: 'Sesuaikan jumlah Qty Datang dan Harga Beli Riil (HPP) sesuai barang yang diterima. Subtotal dan Grand Total akan dihitung secara otomatis.',
+                side: 'top',
+                align: 'center'
+            }
+        },
+        {
+            element: '#grand-total-label',
+            popover: {
+                title: 'Grand Total Nilai Masuk',
+                description: 'Akumulasi total nilai perolehan barang masuk yang akan diposting ke kartu persediaan stok cabang tujuan.',
+                side: 'left',
+                align: 'center'
+            }
+        },
+        {
+            element: '#btn-simpan-wrapper button:last-child, #btn-simpan-wrapper',
+            popover: {
+                title: 'Simpan Penerimaan (F10)',
+                description: 'Tekan F10 atau klik tombol ini untuk memvalidasi dan memposting barang langsung ke stok cabang terpilih.',
+                side: 'top',
+                align: 'center'
+            }
+        }
+    ];
+
 </script>
 @endpush
 

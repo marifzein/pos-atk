@@ -11,6 +11,7 @@ use App\Helpers\DocumentNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Services\AutoJournalService;
 
 class OrderKasirController extends Controller
 {
@@ -168,6 +169,9 @@ class OrderKasirController extends Controller
                         'ref_no'            => $request->ref_no,
                         'catatan'           => $request->payment_notes ?? 'Penerimaan DP/Kasir Awal',
                     ]);
+
+                    // 🔥 AUTO JOURNAL PENERIMAAN UANG DP
+                    app(AutoJournalService::class)->recordOrderDp($payment);
                 }
 
                 return response()->json([

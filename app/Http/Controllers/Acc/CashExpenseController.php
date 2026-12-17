@@ -8,6 +8,8 @@ use App\Models\PenerimaanBarang;
 use App\Models\Shift;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\AutoJournalService;
+use App\Helpers\DocumentNumber;
 
 class CashExpenseController extends Controller
 {
@@ -68,55 +70,7 @@ class CashExpenseController extends Controller
         return response()->json($unpaid);
     }
 
-    public function storelawas(Request $request)
-    {
-        $request->validate([
-            'kategori' => 'required|in:operasional,teknisi_subkon,barang_supplier,tarik_owner,lain_lain',
-            'penerima' => 'required|string|max:100',
-            'nominal'  => 'required|numeric|min:1',
-            'catatan'  => 'nullable|string',
-            'penerimaan_barang_id' => 'nullable|required_if:kategori,barang_supplier|exists:penerimaan_barang,id',
-        ]);
-
-        $user = auth()->user();
-        $activeShift = Shift::where('user_id', $user->id)
-            ->where('status', 'open')
-            ->latest()
-            ->first();
-
-        if (!$activeShift) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Shift kasir belum dibuka! Buka shift terlebih dahulu.'
-            ], 422);
-        }
-
-        $branchCode = $user->branch->kode_cabang ?? 'CB';
-        $todayCode = date('ymd');
-        $countToday = CashExpense::whereDate('created_at', today())->count() + 1;
-        $noBukti = sprintf('KK-%s-%s-%04d', $branchCode, $todayCode, $countToday);
-
-        $expense = DB::transaction(function () use ($request, $user, $activeShift, $noBukti) {
-            return CashExpense::create([
-                'branch_id'      => $user->branch_id ?? 1,
-                'shift_id'       => $activeShift->id,
-                'user_id'        => $user->id,
-                'no_bukti'       => $noBukti,
-                'kategori'       => $request->kategori,
-                'penerima'       => $request->penerima,
-                'nominal'        => $request->nominal,
-                'reference_type' => $request->kategori === 'barang_supplier' ? 'penerimaan_barang' : null,
-                'reference_id'   => $request->kategori === 'barang_supplier' ? $request->penerimaan_barang_id : null,
-                'catatan'        => $request->catatan,
-            ]);
-        });
-
-        return response()->json([
-            'success'   => true,
-            'message'   => 'Pengeluaran kas berhasil dicatat!',
-            'print_url' => route('kasir.pengeluaran.print', $expense->id)
-        ]);
-    }
+    
 
     public function store(Request $request)
     {
@@ -177,14 +131,12 @@ class CashExpenseController extends Controller
             ], 422);
         }
 
-        // 3. JIKA LOLOS, LANJUTKAN SIMPAN DATA
-        $branchCode = $user->branch->kode_cabang ?? 'CB';
-        $todayCode = date('ymd');
-        $countToday = CashExpense::whereDate('created_at', today())->count() + 1;
-        $noBukti = sprintf('KK-%s-%s-%04d', $branchCode, $todayCode, $countToday);
+        // 7. SUSUN NOMOR BUKTI (Menggunakan Helper DocumentNumber)
+        $branchId = (int) ($user->branch_id);
+        $noBukti = DocumentNumber::generate_custom('cash_expenses', 'no_bukti', 'KK', $branchId);
 
         $expense = DB::transaction(function () use ($request, $user, $activeShift, $noBukti) {
-            return CashExpense::create([
+            $createdExpense = CashExpense::create([
                 'branch_id'      => $user->branch_id ?? 1,
                 'shift_id'       => $activeShift->id,
                 'user_id'        => $user->id,
@@ -196,6 +148,12 @@ class CashExpenseController extends Controller
                 'reference_id'   => $request->kategori === 'barang_supplier' ? $request->penerimaan_barang_id : null,
                 'catatan'        => $request->catatan,
             ]);
+
+            // Auto Jurnal Senyap
+            app(AutoJournalService::class)->recordCashExpense($createdExpense);
+
+            return $createdExpense;
+
         });
 
         return response()->json([

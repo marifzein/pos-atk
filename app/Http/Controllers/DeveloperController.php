@@ -68,6 +68,8 @@ class DeveloperController extends Controller
         DB::table('transactions')->truncate();
 
         DB::table('cash_expenses')->truncate();
+        DB::table('journals')->truncate();
+        DB::table('journal_entries')->truncate();
         
         
 

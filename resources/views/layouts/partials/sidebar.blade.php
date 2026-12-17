@@ -117,6 +117,16 @@
                 </a>
             @endcan
 
+            <a href="{{ url('/kasir/piutang') }}" class="submenu {{ request()->is('/kasir/piutang*') ? 'submenu-active':'' }}"><i class="ri-shut-down-line text-sm mr-2.5 opacity-90"></i> Piutang & Pelunasan</a>
+
+            @can('akses-owner-admin')
+                <a href="{{ url('kasir/piutang/history') }}" 
+                class="submenu {{ request()->is('asir/piutang/history*') ? 'submenu-active' : '' }}">
+                    <i class="ri-money-cny-box-line text-sm mr-2.5 opacity-90"></i> Riwayat Pelunasan Piutang
+                </a>
+            @endcan
+            
+
             <a href="{{ url('/kasir/close-shift') }}" class="submenu {{ request()->is('kasir/close-shift*') ? 'submenu-active':'' }}"><i class="ri-shut-down-line text-sm mr-2.5 opacity-90"></i> Tutup Shift</a>
             
            
@@ -305,35 +315,38 @@
 
         <div id="menu-akunting" class="menu-content" x-show="sidebarOpen">
             <a href="{{ url('/coa') }}" class="submenu {{ request()->is('coa*') ? 'submenu-active':'' }}"><i class="ri-node-tree mr-2.5 text-sm opacity-90"></i> Master COA</a>
-            <a class="submenu {{ request()->is('jurnal-adjustment*') ? 'submenu-active':'' }}"><i class="ri-scales-line mr-2.5 text-sm opacity-90"></i> Jurnal Adjusment</a>
+            
+            {{-- Modul Jurnal Manual / Penyesuaian --}}
+            <a href="{{ route('akunting.journal.create') }}" class="submenu {{ request()->routeIs('akunting.journal.create') ? 'submenu-active':'' }}">
+                <i class="ri-add-circle-line mr-2.5 text-sm opacity-90"></i> Input Jurnal Baru
+            </a>
+            <a href="{{ route('akunting.journal.index') }}" class="submenu {{ request()->routeIs('akunting.journal.index') ? 'submenu-active':'' }}">
+                <i class="ri-history-line mr-2.5 text-sm opacity-90"></i> Riwayat Jurnal
+            </a>
+            
             <a class="submenu {{ request()->is('closing-bulanan*') ? 'submenu-active':'' }}"><i class="ri-calendar-check-line mr-2.5 text-sm opacity-90"></i> Closing bulanan</a>
             <a class="submenu {{ request()->is('laporan-neraca*') ? 'submenu-active':'' }}"><i class="ri-file-list-2-line mr-2.5 text-sm opacity-90"></i> Laporan Neraca</a>
             <a class="submenu {{ request()->is('laporan-cash-flow*') ? 'submenu-active':'' }}"><i class="ri-refund-2-line mr-2.5 text-sm opacity-90"></i> Laporan Cash Flow</a>
             <a class="submenu {{ request()->is('laporan-rugi-laba*') ? 'submenu-active':'' }}"><i class="ri-advertisement-line mr-2.5 text-sm opacity-90"></i> Laporan Rugi Laba</a>
-            {{-- <a href="{{ url('/jurnal-adjustment') }}" class="submenu {{ request()->is('jurnal-adjustment*') ? 'submenu-active':'' }}"><i class="ri-scales-line mr-2.5 text-sm opacity-90"></i> Jurnal Adjusment</a>
-            <a href="{{ url('/closing-bulanan') }}" class="submenu {{ request()->is('closing-bulanan*') ? 'submenu-active':'' }}"><i class="ri-calendar-check-line mr-2.5 text-sm opacity-90"></i> Closing bulanan</a>
-            <a href="{{ url('/laporan-neraca') }}" class="submenu {{ request()->is('laporan-neraca*') ? 'submenu-active':'' }}"><i class="ri-file-list-2-line mr-2.5 text-sm opacity-90"></i> Laporan Neraca</a>
-            <a href="{{ url('/laporan-cash-flow') }}" class="submenu {{ request()->is('laporan-cash-flow*') ? 'submenu-active':'' }}"><i class="ri-refund-2-line mr-2.5 text-sm opacity-90"></i> Laporan Cash Flow</a>
-            <a href="{{ url('/laporan-rugi-laba') }}" class="submenu {{ request()->is('laporan-rugi-laba*') ? 'submenu-active':'' }}"><i class="ri-advertisement-line mr-2.5 text-sm opacity-90"></i> Laporan Rugi Laba</a> --}}
+            
         </div>
 
-        <div x-show="!sidebarOpen && hovered" x-transition:enter="transition ease-out duration-150" class="absolute left-24 top-0 bg-[#0b2428] border border-emerald-900/40 rounded-xl shadow-2xl z-50 w-56 overflow-hidden py-1.5 pointer-events-auto">
-            <div class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/60 mb-1 select-none">Akunting</div>
-            <a href="{{ url('/coa') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-node-tree opacity-90"></i> Master COA</a>
-            <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-scales-line opacity-90"></i> Jurnal Adjusment</a>
-            <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 "><i class="ri-calendar-check-line opacity-90"></i> Closing bulanan</a>
-            <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-file-list-2-line opacity-90"></i> Laporan Neraca</a>
-            <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-refund-2-line opacity-90"></i> Laporan Cash Flow</a>
-            <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-advertisement-line opacity-90"></i> Laporan Rugi Laba</a>
+            <div x-show="!sidebarOpen && hovered" x-transition:enter="transition ease-out duration-150" class="absolute left-24 top-0 bg-[#0b2428] border border-emerald-900/40 rounded-xl shadow-2xl z-50 w-56 overflow-hidden py-1.5 pointer-events-auto"
+            >
+                <div class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/60 mb-1 select-none"
+                    >Akunting
+                </div>
+                    <a href="{{ url('/coa') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-node-tree opacity-90"></i> Master COA</a>
+                <a href="{{ route('akunting.journal.create') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-add-circle-line opacity-90"></i> Input Jurnal Baru</a>
+                <a href="{{ route('akunting.journal.index') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-history-line opacity-90"></i> Riwayat Jurnal</a>
+                <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-calendar-check-line opacity-90"></i> Closing Bulanan</a>
+                <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-file-list-2-line opacity-90"></i> Laporan Neraca</a>
+                <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-refund-2-line opacity-90"></i> Laporan Cash Flow</a>
+                <a class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400"><i class="ri-advertisement-line opacity-90"></i> Laporan Rugi Laba</a>
 
-            {{-- <a href="{{ url('/master-coa') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-node-tree opacity-90"></i> Master COA</a>
-            <a href="{{ url('/jurnal-adjustment') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-scales-line opacity-90"></i> Jurnal Adjusment</a>
-            <a href="{{ url('/closing-bulanan') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-calendar-check-line opacity-90"></i> Closing bulanan</a>
-            <a href="{{ url('/laporan-neraca') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-file-list-2-line opacity-90"></i> Laporan Neraca</a>
-            <a href="{{ url('/laporan-cash-flow') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-refund-2-line opacity-90"></i> Laporan Cash Flow</a>
-            <a href="{{ url('/laporan-rugi-laba') }}" class="flex items-center gap-3 px-4 py-2 text-sm text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400 transition"><i class="ri-advertisement-line opacity-90"></i> Laporan Rugi Laba</a> --}}
+                
+            </div>
         </div>
-    </div>
     @endcan
 
     {{-- ==================== SYSTEM ==================== --}}
